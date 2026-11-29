@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Persistence.DTOs.Tmdb.Movie;
+namespace Persistence.DTOs.Tmdb.Videos;
 
 public class TmdbVideosResponseDto
 {

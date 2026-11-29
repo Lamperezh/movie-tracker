@@ -21,7 +21,7 @@ public interface IReviewsService
 
     Task<ReviewDto> CreateCommentAsync(CreateCommentDto dto, int userId);
     Task<ReviewDto> UpdateCommentAsync(int id, UpdateCommentDto dto, int userId);
-    Task DeleteCommentAsync(int id, int userId);
+    Task DeleteCommentAsync(int id, int userId, bool isAdmin);
 
     Task<ReviewDto> SetReactionAsync(
         int reviewId,

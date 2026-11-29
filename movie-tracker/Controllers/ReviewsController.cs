@@ -128,7 +128,9 @@ public class ReviewsController : ControllerBase
         if (!TryGetUserId(out var userId))
             return Unauthorized();
 
-        await _reviewsService.DeleteCommentAsync(id, userId);
+        var isAdmin = User.IsInRole("Administrator");
+
+        await _reviewsService.DeleteCommentAsync(id, userId, isAdmin);
 
         return NoContent();
     }

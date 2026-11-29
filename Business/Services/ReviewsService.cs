@@ -173,11 +173,18 @@ public class ReviewsService : IReviewsService
         return ToDto(review, userId);
     }
 
-    public async Task DeleteCommentAsync(int id, int userId)
+    public async Task DeleteCommentAsync(int id, int userId, bool isAdmin)
     {
         ValidateReviewAndUserIds(id, userId);
 
-        var review = await GetOwnedReviewAsync(id, userId);
+        var review = await _repository.GetByIdAsync(id);
+
+        if (review == null)
+            throw new KeyNotFoundException("Review not found.");
+
+        if (review.UserId != userId && !isAdmin)
+            throw new UnauthorizedAccessException(
+                "You are not allowed to delete this comment.");
 
         if (string.IsNullOrEmpty(review.Comment))
             throw new InvalidOperationException(

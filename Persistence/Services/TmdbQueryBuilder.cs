@@ -1,5 +1,6 @@
 using System.Globalization;
 using Persistence.DTOs.Tmdb.Movie;
+using Persistence.DTOs.Tmdb.Search;
 using Persistence.DTOs.Tmdb.TV;
 
 namespace Persistence.Services;
@@ -124,5 +125,16 @@ public static class TmdbQueryBuilder
             queryParams[key] = value.Value.ToString(
                 CultureInfo.InvariantCulture);
         }
+    }
+    
+    public static Dictionary<string, string> BuildSearchQuery(TmdbSearchRequestDto filters)
+    {
+        return new Dictionary<string, string>
+        {
+            ["query"] = filters.Query,
+            ["page"] = filters.Page.ToString(),
+            ["language"] = filters.Language,
+            ["include_adult"] = filters.IncludeAdult.ToString().ToLowerInvariant()
+        };
     }
 }

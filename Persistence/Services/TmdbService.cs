@@ -1,6 +1,8 @@
 using Persistence.DTOs.Tmdb.Actor;
 using Persistence.DTOs.Tmdb.Movie;
+using Persistence.DTOs.Tmdb.Search;
 using Persistence.DTOs.Tmdb.TV;
+using Persistence.DTOs.Tmdb.Videos;
 
 namespace Persistence.Services;
 
@@ -116,5 +118,42 @@ public class TmdbService
 
         return await TmdbHelper.ReadResponseAsync<TmdbVideosResponseDto>(
             response);
+    }
+    
+    public async Task<TmdbSearchResponseDto?> SearchAsync(
+        TmdbSearchRequestDto filters)
+    {
+        var client = _httpClientFactory.CreateClient("TMDB");
+
+        var queryParams = TmdbQueryBuilder.BuildSearchQuery(filters);
+        var queryString = TmdbHelper.BuildQueryString(queryParams);
+
+        var response = await client.GetAsync(
+            $"search/multi?{queryString}");
+
+        var tmdbResult = await TmdbHelper.ReadResponseAsync<TmdbMultiSearchResponseDto>(
+            response);
+
+        if (tmdbResult == null) 
+            return null;
+
+        return new TmdbSearchResponseDto
+        {
+            Page = tmdbResult.Page,
+            TotalPages = tmdbResult.TotalPages,
+            TotalResults = tmdbResult.TotalResults,
+
+            Movies = tmdbResult.Results
+                .Where(x => x.MediaType == "movie")
+                .ToList(),
+
+            TvShows = tmdbResult.Results
+                .Where(x => x.MediaType == "tv")
+                .ToList(),
+
+            People = tmdbResult.Results
+                .Where(x => x.MediaType == "person")
+                .ToList()
+        };
     }
 }
